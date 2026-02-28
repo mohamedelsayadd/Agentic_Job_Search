@@ -1,0 +1,35 @@
+from fastapi import APIRouter,status
+from fastapi.responses import JSONResponse
+from workflow import Workflow
+from models.user_models import UserGeneralMessage,UserSearchRequest
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+workflow = Workflow()
+
+router = APIRouter(
+    prefix="/api/v1/jobs",
+    tags=["jobs"],
+)
+
+
+@router.post("/search")
+async def search_jobs(user_message: UserGeneralMessage | UserSearchRequest):
+    
+    initial_state = {
+        "messages": [],
+        "user_query": user_message.content,
+        "search_query": None,
+        "search_results": None,
+        "extracted_jobs": None,
+        "should_continue": True,
+        "error": None
+    }
+    
+    agent = workflow.build_workflow()
+    final_state = agent.invoke(initial_state)
+    extrcated_jobs = final_state.get("extracted_jobs")
+    
+    return JSONResponse(content=extrcated_jobs,
+                        status_code=status.HTTP_200_OK)
