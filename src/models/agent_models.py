@@ -79,11 +79,22 @@ class AIJobOpportunity(BaseModel):
 class AIJobSearchResult(BaseModel):
     jobs: List[AIJobOpportunity]
     
+    
+class AIJobSearchRouter(BaseModel):
+    llm_decision: Literal["generate_query", "request_search_query"] = Field(
+        ...,
+        description="The decision made by the LLM router node."
+    )
+
 class AgentState(TypedDict):
     """State for the AI job search agent"""
     # Input
     messages: Annotated[list, add_messages]
     user_query: str
+    request_search_query: str
+    
+    #route
+    route : Optional[str]
     
     # search query
     search_query : Optional[str]

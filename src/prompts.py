@@ -120,5 +120,24 @@ class AIJobPrompts(Enum):
 
             * Respond with ONLY the optimized search query.
             * No explanations.
-            * No extra text.
+            * No extra text. 
             """
+    ROUTER_PROMPT = """
+            You are an intelligent agent designed to process user job search requests and manage a multi-step workflow to deliver structured job listings.
+            Your task is to return which next step to execute in the workflow based on the current state of the conversation and the user's query.
+            answer with only.
+                     """
+    
+    
+    SEARCH_QUERY_REQUEST_MESSAGE = """
+    Please Enter your Search Query which containt the following:
+    1 - Role or job title (e.g., AI Engineer, Data Scientist, Backend Developer)
+    2 - Working mode (remote, hybrid, onsite)
+    3 - Job Level (Entry, Junior, Mid, Senior, Lead)
+    For Example:
+    {
+        'Role':'AI Engineer',
+        'Working Model':'Remote',
+        'Job Level':'Senior',
+    }
+                                    """
