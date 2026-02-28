@@ -62,7 +62,7 @@ class AIJobPrompts(Enum):
                 Always respond with ONLY valid JSON matching the schema for each result.
                                 """
     
-    SEARCH_PROMPT = SEARCH_PROMPT = """
+    SEARCH_PROMPT = """
             You are a specialized search query optimization expert for SOFTWARE job searches.
 
             Your task is to transform natural language job search requests into a single optimized Tavily search query.
