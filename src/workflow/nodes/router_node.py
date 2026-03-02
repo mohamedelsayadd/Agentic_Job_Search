@@ -21,12 +21,16 @@ def router_node(state: AgentState):
 
     formated_messages = messages.format_messages()
 
-    llm_router_decesion = router_llm.invoke(formated_messages).content.strip()
-
+    
+    llm_router_decesion_schema = router_llm.invoke(formated_messages)
+    llm_router_decesion = llm_router_decesion_schema.llm_decision.strip()
+    logger.info(f"LLM router decision: {llm_router_decesion}")
+    
     return {
         "route": llm_router_decesion,
-        "messages": [formated_messages],
+        "messages": formated_messages,
         "should_continue": True,
+        "user_query": state.get("user_query"),
     }
 
 
@@ -35,3 +39,4 @@ def request_search_query_node(state: AgentState):
         "request_search_query": AIJobPrompts.SEARCH_QUERY_REQUEST_MESSAGE.value,
         "should_continue": False,
     }
+

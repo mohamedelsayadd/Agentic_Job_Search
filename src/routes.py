@@ -30,7 +30,11 @@ async def search_jobs(user_message: UserGeneralMessage | UserSearchRequest):
     }
     
     final_state = workflow.run(initial_state)
-    extrcated_jobs = final_state.get("extracted_jobs")
+    extrcated_jobs = final_state.get("extracted_jobs").dict()
+    request_search_query = final_state.get("request_search_query")
     
-    return JSONResponse(content=extrcated_jobs,
+    if request_search_query:
+        return JSONResponse(content={"request_search_query": request_search_query},
+                            status_code=status.HTTP_200_OK)
+    return JSONResponse(content={"extracted_jobs": extrcated_jobs},
                         status_code=status.HTTP_200_OK)

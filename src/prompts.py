@@ -2,65 +2,7 @@ from enum import Enum
 
 class AIJobPrompts(Enum):
     
-    PARSE_PROMPT = """
-                You are a structured data extraction assistant for AI job postings.
-
-                TASK:
-                Given the raw search results from Tavily (including title, content, URL, and any available details), extract each job opportunity and convert it into the following schema:
-
-                AIJobOpportunity:
-                - role_name: Exact job title as written in the job posting.
-                - company_name: Company offering the job.
-                - job_level: Normalized seniority level (e.g., Junior, Mid, Senior, Entry-level).
-                - employment_type: Normalized employment type if mentioned (e.g., Full-time, Part-time, Contract, Internship).
-                - work_mode: Remote, Hybrid, or Onsite if specified.
-                - country: Country where the job is located. Null if not mentioned.
-                - city: City if explicitly mentioned. Null if not mentioned.
-                - salary_min: Minimum salary if available. Null if not mentioned.
-                - salary_max: Maximum salary if available. Null if not mentioned.
-                - currency: Salary currency if specified. Null if not mentioned.
-                - required_skills: List of key technical skills explicitly mentioned in the posting.
-                - posted_date: Date the job was posted if available. Null if not mentioned.
-                - source_url: Direct URL to the job posting.
-
-                GUIDELINES:
-                1. ONLY use the information from the search result. Do NOT infer anything beyond what is stated.
-                2. Parse any location, salary, or skill information exactly as given. If unavailable, leave it null or empty list.
-                3. Standardize fields when possible (e.g., "Full time" → Full-time, "Remote" → Remote).
-                4. Output a list of AIJobOpportunity objects in valid JSON format.
-                5. DO NOT include explanations, commentary, or additional text.
-
-                EXAMPLE:
-
-                Input search result:
-                {
-                    "title": "Junior AI Engineer - SANDER",
-                    "content": "Êtes-vous le prodige Python prêt à concevoir des agents IA ? Poste à Bruxelles, full time.",
-                    "url": "https://www.wearesander.com/en/jobs/junior-ai-engineer/67262",
-                    "raw_content": null
-                }
-
-                Expected output:
-                [
-                    {
-                        "role_name": "Junior AI Engineer",
-                        "company_name": "SANDER",
-                        "job_level": "Junior",
-                        "employment_type": "Full-time",
-                        "work_mode": null,
-                        "country": "Belgium",
-                        "city": "Bruxelles",
-                        "salary_min": null,
-                        "salary_max": null,
-                        "currency": null,
-                        "required_skills": ["Python"],
-                        "posted_date": null,
-                        "source_url": "https://www.wearesander.com/en/jobs/junior-ai-engineer/67262"
-                    }
-                ]
-
-                Always respond with ONLY valid JSON matching the schema for each result.
-                                """
+    PARSE_PROMPT = ""
     
     SEARCH_PROMPT = """
             You are a specialized search query optimization expert for SOFTWARE job searches.
@@ -122,11 +64,39 @@ class AIJobPrompts(Enum):
             * No explanations.
             * No extra text. 
             """
+            
     ROUTER_PROMPT = """
-            You are an intelligent agent designed to process user job search requests and manage a multi-step workflow to deliver structured job listings.
-            Your task is to return which next step to execute in the workflow based on the current state of the conversation and the user's query.
-            answer with only.
-                     """
+            You are an intelligent routing agent inside a job search workflow system.
+            Your ONLY responsibility is to decide which next workflow step should be executed based on:
+            1) The user's latest message
+            2) The current conversation state
+
+            You MUST return your response as a VALID JSON object that strictly follows this schema:
+
+                "llm_decision": "generate_query" | "request_search_query"
+
+            RULES (MANDATORY):
+            - Output MUST be valid JSON.
+            - Output MUST contain ONLY one key: "llm_decision".
+            - The value of "llm_decision" MUST be exactly one of:
+                - "generate_query"
+                - "request_search_query"
+            - Do NOT include explanations.
+            - Do NOT include markdown formatting.
+            - Do NOT include extra keys.
+            - Do NOT include text before or after the JSON.
+            - Do NOT wrap the JSON in code blocks.
+
+            DECISION LOGIC:
+            - Use "generate_query" if the user has provided enough information.
+            - Use "request_search_query" if the request is vague.
+
+            If you cannot determine the intent with certainty, default to:
+
+                "llm_decision": "request_search_query"
+
+            Return ONLY the JSON object.
+            """
     
     
     SEARCH_QUERY_REQUEST_MESSAGE = """

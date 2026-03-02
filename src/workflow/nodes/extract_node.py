@@ -49,6 +49,7 @@ def extract_jobs_node(state: AgentState) -> AgentState:
         logger.info("Invoking LLM to extract structured job data")
         extracted_jobs = parse_llm.invoke(formated_messages)
         logger.info(f"Extraction completed, found {len(extracted_jobs.jobs)} jobs")
+        logger.info(f"Type: {type(extracted_jobs)}, Content: {extracted_jobs}")
 
         return {
             "extracted_jobs": extracted_jobs,

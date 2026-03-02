@@ -14,14 +14,19 @@ class AIJobOpportunity(BaseModel):
         ...,
         description="Exact job title as written in the job posting."
     )
-
-    company_name: str = Field(
+    
+    source_url: HttpUrl = Field(
         ...,
+        description="Direct URL to the job posting."
+    )
+
+    company_name: Optional[str] = Field(
+        None,
         description="Company offering the job."
     )
 
-    job_level: JobLevel = Field(
-        ...,
+    job_level: Optional[JobLevel] = Field(
+        None,
         description="Normalized seniority level."
     )
 
@@ -60,7 +65,7 @@ class AIJobOpportunity(BaseModel):
         description="Salary currency (USD, EUR, etc.)."
     )
 
-    required_skills: List[str] = Field(
+    required_skills: Optional[List[str]] = Field(
         default_factory=list,
         description="Key technical skills explicitly mentioned."
     )
@@ -68,11 +73,6 @@ class AIJobOpportunity(BaseModel):
     posted_date: Optional[date] = Field(
         None,
         description="Date job was posted if available."
-    )
-
-    source_url: HttpUrl = Field(
-        ...,
-        description="Direct URL to the job posting."
     )
 
 
