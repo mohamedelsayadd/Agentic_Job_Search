@@ -1,9 +1,10 @@
-from .Providers import ScrapeGraph
+from .Providers.ScrapeGraph import ScrapeGraph
 from .ScrapeEnums import ScrapeProviders
 
 class ScrapeFactory:
     
-    def create_scrape_service(self,provider):
+    @staticmethod
+    def create_scrape_service(provider):
         if provider == ScrapeProviders.SCRAPGRAPH.value:
             return ScrapeGraph()
         else:

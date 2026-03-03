@@ -1,1 +1,1 @@
-from TavilySearch import TavilySearch
+from .TavilySearch import TavilySearch

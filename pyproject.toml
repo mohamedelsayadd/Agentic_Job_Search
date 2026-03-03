@@ -14,6 +14,7 @@ dependencies = [
     "langchain-ollama>=1.0.1",
     "langchain-openai>=1.1.10",
     "langgraph>=1.0.8",
+    "nest-asyncio>=1.6.0",
     "pydantic>=2.12.5",
     "python-dotenv>=1.2.1",
     "scrapegraph-py>=1.46.0",

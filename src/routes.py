@@ -1,9 +1,11 @@
-from fastapi import APIRouter,status
+from fastapi import APIRouter, status,Request
 from fastapi.responses import JSONResponse
-from src.workflow import Workflow
-from src.models.user_models import UserGeneralMessage,UserSearchRequest
+from src.Agents.workflow import Workflow
+from src.Agents import AgentState
+from src.models.user_models import UserQuery
 import os
 from dotenv import load_dotenv
+
 load_dotenv()
 
 workflow = Workflow()
@@ -13,28 +15,19 @@ router = APIRouter(
     tags=["jobs"],
 )
 
-
 @router.post("/search")
-async def search_jobs(user_message: UserGeneralMessage | UserSearchRequest):
+async def search_jobs(request:Request,user_query:UserQuery):
     
-    initial_state = {
-        "messages": [],
-        "user_query": user_message.content,
-        "search_query": None,
-        "request_search_query": None,
-        "route": None,
-        "search_results": None,
-        "extracted_jobs": None,
-        "should_continue": True,
-        "error": None
-    }
+    workflow = request.app.state.workflow
     
-    final_state = workflow.run(initial_state)
-    extrcated_jobs = final_state.get("extracted_jobs").dict()
-    request_search_query = final_state.get("request_search_query")
+    initial_state = AgentState(user_query=user_query.content,current_step="START")
     
-    if request_search_query:
-        return JSONResponse(content={"request_search_query": request_search_query},
-                            status_code=status.HTTP_200_OK)
-    return JSONResponse(content={"extracted_jobs": extrcated_jobs},
-                        status_code=status.HTTP_200_OK)
+    final_state = await workflow.run_workflow(state=initial_state)
+    final_response = final_state.get("final_response")
+    
+    print(final_state)
+
+    return JSONResponse(
+        content={"model_response": final_response},
+        status_code=status.HTTP_200_OK
+    )

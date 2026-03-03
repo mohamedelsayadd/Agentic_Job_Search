@@ -12,13 +12,17 @@ class TavilySearch(SearchInterface):
     
     def search(self,query:str) -> list[dict]:
         
-        response = self.client.search(query=query)
+        response = self.client.search(query=query,max_results=os.getenv("TAVILY_MAX_RESUTLS"))
         
         return [
-    {"content":single_result["content"],
-     "URL":single_result["url"],
-     "score":single_result["score"]}
-    for single_result in response["results"]
-    ]
+    {
+        "URL": result.get("url"),
+        "metadata": {
+            "content": result.get("content"),
+            "score": result.get("score"),
+        },
+    }
+    for result in response.get("results", [])
+]
     
     

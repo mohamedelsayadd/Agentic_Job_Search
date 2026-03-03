@@ -13,15 +13,16 @@ class LLMFactory:
         
         if provider == LLMProviders.OPENAI.value:
             return OpenAIProvider(
-                model=os.getenv("OPENAI_MODEL"),
-                temperature=os.getenv("OPENAI_TEMPRATURE"),
+                api_key=os.getenv("OPENAI_API_KEY"),
+                model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+                temperature=float(os.getenv("OPENAI_TEMPRATURE", 0.0)),
                 base_url=os.getenv("OPENAI_BASE_URL")
             )
             
         elif provider == LLMProviders.OLLAMA.value:
             return OllamaProvider(
-                model=os.getenv("OLLAMA_MODEL") ,
-                temperature=os.getenv("OLLAMA_TEMPRATURE"),
+                model=os.getenv("OLLAMA_MODEL", "gpt-oss:120b-cloud") ,
+                temperature=float(os.getenv("OLLAMA_TEMPRATURE", 0.0)),
                 base_url=os.getenv("OLLAMA_BASE_URL")
             )
         else:

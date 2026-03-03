@@ -1,13 +1,11 @@
-from pydantic import BaseModel, Field, HttpUrl
-from typing import Optional, Literal, List, TypedDict, Annotated
+from pydantic import BaseModel,Field,HttpUrl
+from typing import List,Dict,Optional,Literal
 from datetime import date
-from langgraph.graph.message import add_messages
 
 
 JobLevel = Literal["entry", "junior", "mid", "senior", "lead", "principal"]
 EmploymentType = Literal["full-time", "part-time", "contract", "internship", "temporary"]
 WorkMode = Literal["remote", "hybrid", "onsite"]
-
 
 class AIJobOpportunity(BaseModel):
     role_name: str = Field(
@@ -60,11 +58,6 @@ class AIJobOpportunity(BaseModel):
         description="Maximum salary if available."
     )
 
-    currency: Optional[str] = Field(
-        None,
-        description="Salary currency (USD, EUR, etc.)."
-    )
-
     required_skills: Optional[List[str]] = Field(
         default_factory=list,
         description="Key technical skills explicitly mentioned."
@@ -78,33 +71,3 @@ class AIJobOpportunity(BaseModel):
 
 class AIJobSearchResult(BaseModel):
     jobs: List[AIJobOpportunity]
-    
-    
-class AIJobSearchRouter(BaseModel):
-    llm_decision: Literal["generate_query", "request_search_query"] = Field(
-        ...,
-        description="The decision made by the LLM router node."
-    )
-
-class AgentState(TypedDict):
-    """State for the AI job search agent"""
-    # Input
-    messages: Annotated[list, add_messages]
-    user_query: str
-    request_search_query: str
-    
-    #route
-    route : Optional[str]
-    
-    # search query
-    search_query : Optional[str]
-    
-    # Search results
-    search_results: Optional[List[dict]]
-    
-    # Extracted jobs
-    extracted_jobs: Optional[AIJobSearchResult]
-    
-    # Control flow
-    should_continue: bool
-    error: Optional[str]

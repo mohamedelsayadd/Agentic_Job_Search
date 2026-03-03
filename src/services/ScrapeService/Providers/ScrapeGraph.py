@@ -1,6 +1,8 @@
 from ..ScrapeInterface import ScrapeInterface
 from typing import List
-from scrapegraph_py import Client
+from scrapegraphai.graphs import SmartScraperGraph
+import asyncio
+from src.Agents.JobSearchAgent.models import AIJobOpportunity
 from dotenv import load_dotenv
 import os
 
@@ -9,22 +11,40 @@ load_dotenv()
 class ScrapeGraph(ScrapeInterface):
     
     def __init__(self):
-        self.client = Client(api_key=os.getenv("SCRAPEGRAPH_API_KEY"))
+        self.graph_config = {
+            "llm": {
+                    "model": "ollama/gpt-oss:120b-cloud",
+                    "model_tokens": 127000,
+                    "format": "json",
+                    },
+                    "verbose": False,
+                    "headless": False,}
+                                    
     
-    def scrape(self, URL: str) -> str:
+    async def scrape(self, URL: str, prompt: str,
+                     schema = AIJobOpportunity ) -> dict:
         
-        response = self.client.scrape(
-            website_url=URL
+        smart_scraper_graph = SmartScraperGraph(
+            prompt=prompt,
+            source=URL,
+            config=self.graph_config,
+            schema=schema
         )
-        return response["html"]
+        result = await asyncio.to_thread(smart_scraper_graph.run)
+        return result
     
-    def scrape_group(self, URLs: List[str]) -> List[str]:
+    async def scrape_group(self, URLs: List[str], prompt: str,
+                           schema = AIJobOpportunity) -> List[dict]:
         
         pages = []
         for URL in URLs:
-            response = self.client.scrape(
-            website_url=URL
-            )
-            pages.append(response["html"])
+            smart_scraper_graph = SmartScraperGraph(
+            prompt=prompt,
+            source=URL,
+            config=self.graph_config,
+            schema=schema
+        )
+            result = await asyncio.to_thread(smart_scraper_graph.run)
+            pages.append(result)
             
         return pages

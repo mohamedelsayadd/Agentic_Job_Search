@@ -7,7 +7,7 @@ class SearchInterface(ABC):
     def search(self, query: str) -> List:
         
         return [
-            {"content":"",
-             "URL":"",
-             "score":""}
+            {"URL":"",
+             "metadate":
+                 {"content":"","score":""}}
         ]

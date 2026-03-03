@@ -1,13 +1,10 @@
-from pydantic import BaseModel, Field
+from typing import Optional
+from pydantic import BaseModel
+
 
 class UserGeneralMessage(BaseModel):
-    content: str = Field(
-        ...,
-        description="The content of the user's message."
-    )
+    content: str
 
-class UserSearchRequest(BaseModel):
-    content: str = Field(
-        ...,
-        description="The user's natural language job search query."
-    )
+
+class UserQuery(BaseModel):
+    content: str
