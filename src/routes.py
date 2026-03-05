@@ -3,7 +3,6 @@ from fastapi.responses import JSONResponse
 from src.Agents.workflow import Workflow
 from src.Agents import AgentState
 from src.models.user_models import UserQuery
-import os
 from dotenv import load_dotenv
 
 load_dotenv()
