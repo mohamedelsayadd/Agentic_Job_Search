@@ -1,13 +1,13 @@
-from fastapi import APIRouter, status,Request
+from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
-from src.Agents.workflow import Workflow
-from src.Agents import AgentState
-from src.models.user_models import UserQuery
+from models.user_models import UserQuery
+from tasks.agentic_search_service import agentic_search_service
+from celery.result import AsyncResult
+from celery_app import celery_app
 from dotenv import load_dotenv
 
 load_dotenv()
 
-workflow = Workflow()
 
 router = APIRouter(
     prefix="/api/v1/jobs",
@@ -15,18 +15,28 @@ router = APIRouter(
 )
 
 @router.post("/search")
-async def search_jobs(request:Request,user_query:UserQuery):
+async def search_jobs(user_query:UserQuery):
     
-    workflow = request.app.state.workflow
-    
-    initial_state = AgentState(user_query=user_query.content,current_step="START")
-    
-    final_state = await workflow.run_workflow(state=initial_state)
-    final_response = final_state.get("final_response")
-    
-    print(final_state)
+    task = agentic_search_service.delay(
+        user_query_content=user_query.content
+    )
 
     return JSONResponse(
-        content={"model_response": final_response},
+        content={"ًwe Are Processing Your Search, please Query about Your Process after several minutes using this ID":task.id},
+        status_code=status.HTTP_200_OK
+    )
+
+@router.get("/query/{task_id}")
+def query_result(task_id:str):
+    
+    task_result = AsyncResult(id=task_id,app=celery_app)
+    
+    response = {
+        "task_id": task_id,
+        "status": task_result.status,
+        "result": task_result.result if task_result.ready() else None
+    }
+    return JSONResponse(
+        content=response,
         status_code=status.HTTP_200_OK
     )

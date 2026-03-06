@@ -1,4 +1,4 @@
-from src.Agents.workflow import Workflow
+from Agents.workflow import Workflow
 
 workflow = Workflow()
 

@@ -1,8 +1,8 @@
-from src.services.SearchService import SerchFactory
-from src.services.ScrapeService import ScrapeFactory
-from src.Agents.state import AgentState
-from src.Agents.JobSearchAgent.models import AIJobSearchResult, AIJobOpportunity
-from src.Agents.JobSearchAgent.prompts import Prompts
+from services.SearchService import SerchFactory
+from services.ScrapeService import ScrapeFactory
+from Agents.state import AgentState
+from Agents.JobSearchAgent.models import AIJobSearchResult, AIJobOpportunity
+from Agents.JobSearchAgent.prompts import Prompts
 from typing import List, Dict, Any
 from dotenv import load_dotenv
 import os

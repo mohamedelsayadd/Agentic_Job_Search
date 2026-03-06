@@ -2,7 +2,7 @@ from ..ScrapeInterface import ScrapeInterface
 from typing import List
 from scrapegraphai.graphs import SmartScraperGraph
 import asyncio
-from src.Agents.JobSearchAgent.models import AIJobOpportunity
+from Agents.JobSearchAgent.models import AIJobOpportunity
 from dotenv import load_dotenv
 import os
 

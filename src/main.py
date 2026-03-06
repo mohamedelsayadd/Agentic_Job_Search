@@ -1,7 +1,7 @@
 import logging
 from fastapi import FastAPI
-from src.routes import router
-from src.Agents import Workflow
+from routes import router
+from Agents import Workflow
 from contextlib import asynccontextmanager
 
 @asynccontextmanager

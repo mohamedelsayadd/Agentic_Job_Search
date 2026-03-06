@@ -1,6 +1,6 @@
-from src.services.LLMService import LLMFactory
-from src.Agents.FormatterAgent.prompts import Prompts
-from src.Agents.state import AgentState
+from services.LLMService import LLMFactory
+from Agents.FormatterAgent.prompts import Prompts
+from Agents.state import AgentState
 from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
 import os
